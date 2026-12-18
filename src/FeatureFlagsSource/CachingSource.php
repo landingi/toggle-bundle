@@ -5,9 +5,6 @@ namespace Landingi\ToggleBundle\FeatureFlagsSource;
 
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @codeCoverageIgnore
- */
 final class CachingSource implements FeatureFlagsSource
 {
     private FeatureFlagsSource $featureFlagsSource;

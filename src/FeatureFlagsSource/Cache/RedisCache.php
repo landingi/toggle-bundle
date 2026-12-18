@@ -8,9 +8,6 @@ use Landingi\ToggleBundle\FeatureFlagsSource\RedisKeyFactory;
 use Predis\Client;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @codeCoverageIgnore
- */
 final class RedisCache implements Cache
 {
     private Client $client;

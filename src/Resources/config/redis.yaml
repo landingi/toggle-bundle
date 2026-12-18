@@ -1,0 +1,20 @@
+services:
+    landingi_toggle.redis.client:
+        class: Predis\Client
+        arguments: ['%landingi_toggle_redis_connection%']
+
+    Landingi\ToggleBundle\FeatureFlagsSource\RedisKeyFactory: ~
+
+    Landingi\ToggleBundle\FeatureFlagsSource\Cache\RedisCache:
+        arguments:
+            - '@landingi_toggle.redis.client'
+            - '@Landingi\ToggleBundle\FeatureFlagsSource\RedisKeyFactory'
+            - '%landingi_toggle.cache.ttl%'
+
+    Landingi\ToggleBundle\FeatureFlagsSource\RedisSource:
+        arguments: ['@landingi_toggle.redis.client', '@Landingi\ToggleBundle\FeatureFlagsSource\RedisKeyFactory']
+        calls:
+            - [addNextSource, ['@Landingi\ToggleBundle\FeatureFlagsSource\DbSource']]
+
+    Landingi\ToggleBundle\FeatureFlagsSource\CachingSource:
+        arguments: ['@Landingi\ToggleBundle\FeatureFlagsSource\RedisSource', '@Landingi\ToggleBundle\FeatureFlagsSource\Cache\RedisCache']

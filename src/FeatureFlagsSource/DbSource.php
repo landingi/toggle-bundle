@@ -8,9 +8,6 @@ use Landingi\ToggleBundle\FeatureFlagsSource\Query\AccountFeaturesQuery;
 use Landingi\ToggleBundle\FeatureFlagsSource\Query\PackageFeaturesQuery;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @codeCoverageIgnore
- */
 final class DbSource extends AbstractSource
 {
     private Connection $connection;

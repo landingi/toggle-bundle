@@ -7,5 +7,6 @@ use Symfony\Component\Uid\Uuid;
 
 interface FeatureFlagsSource
 {
+    /** @return array<string> */
     public function getFeatureFlags(Uuid $accountUuid): array;
 }

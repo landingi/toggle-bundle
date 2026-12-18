@@ -5,6 +5,7 @@ namespace Landingi\ToggleBundle;
 
 final class FeatureFlagsCollection
 {
+    /** @var FeatureFlag[] */
     private array $featureFlags;
 
     public function __construct(FeatureFlag ...$featureFlags)

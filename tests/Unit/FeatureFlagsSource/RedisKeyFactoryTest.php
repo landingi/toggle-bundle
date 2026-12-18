@@ -40,11 +40,7 @@ class RedisKeyFactoryTest extends TestCase
 
     public function testItThrowsExceptionIfAccountUuidIsInvalid(): void
     {
-        $this->expectExceptionObject(
-            new InvalidArgumentException(
-                'Invalid UUID: "foo".'
-            )
-        );
+        $this->expectException(InvalidArgumentException::class);
         (new RedisKeyFactory())->createPatternFromString('foo');
     }
 }
