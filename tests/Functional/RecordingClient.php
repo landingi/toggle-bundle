@@ -8,12 +8,12 @@ use Predis\Command\CommandInterface;
 
 final class RecordingClient extends Client
 {
-    /** @var list<CommandInterface> */
-    public array $commands = [];
+    /** @var array<string, array<array-key, mixed>> */
+    public array $argumentsByCommand = [];
 
     public function executeCommand(CommandInterface $command): mixed
     {
-        $this->commands[] = $command;
+        $this->argumentsByCommand[$command->getId()] = $command->getArguments();
 
         return match ($command->getId()) {
             'HGETALL' => ['CACHED'],

@@ -44,6 +44,15 @@ final class ConfigurationTest extends TestCase
         self::assertFalse($config['cache']['enabled']);
     }
 
+    public function testOverrideCannotUseBooleanShorthand(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        (new Processor())->processConfiguration(new Configuration(), [
+            self::DBAL + ['cache' => ['enabled' => false]],
+            ['cache' => true],
+        ]);
+    }
+
     /** @param array<string, mixed> $config */
     #[DataProvider('invalidConfigurations')]
     public function testRejectsInvalidConfiguration(array $config): void

@@ -20,6 +20,8 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
                 ->arrayNode('cache')->isRequired()
+                    // Prevent Symfony from normalizing a bare true to an empty override.
+                    ->treatTrueLike(true)
                     ->children()
                         ->booleanNode('enabled')->isRequired()->treatNullLike(null)
                             ->validate()->ifNull()->thenInvalid('Expected a boolean.')->end()

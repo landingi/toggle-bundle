@@ -79,8 +79,7 @@ final class ContainerTest extends TestCase
         $voter = $container->get(AccessVoter::class);
         self::assertInstanceOf(AccessVoter::class, $voter);
         self::assertTrue($voter->vote($uuid, 'CACHED'));
-        self::assertSame('EXPIRE', $client->commands[2]->getId());
-        self::assertSame(['ff_list_' . $uuid, 120], $client->commands[2]->getArguments());
+        self::assertSame(['ff_list_' . $uuid, 120], $client->argumentsByCommand['EXPIRE']);
     }
 
     private function createContainer(): ContainerBuilder
