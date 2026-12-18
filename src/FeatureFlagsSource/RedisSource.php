@@ -6,9 +6,6 @@ namespace Landingi\ToggleBundle\FeatureFlagsSource;
 use Predis\Client;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @codeCoverageIgnore
- */
 final class RedisSource extends AbstractSource
 {
     private Client $client;

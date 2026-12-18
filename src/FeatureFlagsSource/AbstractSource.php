@@ -9,6 +9,7 @@ abstract class AbstractSource implements FeatureFlagsSource
 {
     private ?AbstractSource $nextSource = null;
 
+    /** @return array<string> */
     abstract protected function getFeatureFlagsFromSource(Uuid $accountUuid): array;
 
     public function getFeatureFlags(Uuid $accountUuid): array

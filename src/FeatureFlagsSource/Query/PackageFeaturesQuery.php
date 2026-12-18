@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace Landingi\ToggleBundle\FeatureFlagsSource\Query;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Types\Types;
-use RuntimeException;
 use Symfony\Component\Uid\Uuid;
 
 final class PackageFeaturesQuery
@@ -18,6 +16,7 @@ final class PackageFeaturesQuery
         $this->connection = $connection;
     }
 
+    /** @return list<string> */
     public function fetchByAccountUuid(Uuid $accountUuid): array
     {
         $query = $this->connection->createQueryBuilder();
@@ -27,12 +26,7 @@ final class PackageFeaturesQuery
         $query->join('pp', 'accounts', 'a', 'a.profile_id = pp.id');
         $query->where('a.uuid = :account_uuid');
         $query->setParameter('account_uuid', (string) $accountUuid, Types::STRING);
-        $result = $query->execute();
 
-        if (!$result instanceof Result) {
-            throw new RuntimeException('Query execution failure');
-        }
-
-        return array_map(static fn (array $item) => $item['name'], $result->fetchAllAssociative());
+        return $query->executeQuery()->fetchFirstColumn();
     }
 }

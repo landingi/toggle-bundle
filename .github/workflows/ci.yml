@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        symfony: ['5.4', '6.4', '7.4', '8.2']
+        dbal: ['^3.10', '^4.6']
+        # Symfony HTTP Foundation 8.2 conflicts with doctrine/dbal <4.3.
+        exclude:
+          - symfony: '8.2'
+            dbal: '^3.10'
+    name: Symfony ${{ matrix.symfony }} / DBAL ${{ matrix.dbal }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies
+        env:
+          SYMFONY: ${{ matrix.symfony }}.*
+          DBAL: ${{ matrix.dbal }}
+        run: |
+          composer update --prefer-dist --no-interaction --no-progress \
+            --with "doctrine/dbal:$DBAL" \
+            --with "symfony/framework-bundle:$SYMFONY" \
+            --with "symfony/uid:$SYMFONY" \
+            --with "symfony/yaml:$SYMFONY" \
+            --with "symfony/config:$SYMFONY" \
+            --with "symfony/dependency-injection:$SYMFONY" \
+            --with "symfony/http-foundation:$SYMFONY" \
+            --with "symfony/http-kernel:$SYMFONY"
+      - run: make test
+      - name: Check code and dependencies
+        if: matrix.symfony == '8.2' && matrix.dbal == '^4.6'
+        run: make validate analyse audit

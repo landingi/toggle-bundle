@@ -1,26 +1,38 @@
-ci:
-	vendor/bin/phpunit --color=always --testsuite unit-tests
-	vendor/bin/phpstan analyse -c vendor/landingi/php-coding-standards/phpstan.neon --memory-limit=256M
-	vendor/bin/ecs check --config vendor/landingi/php-coding-standards/ecs.php
-fix:
-	vendor/bin/ecs check --fix --config vendor/landingi/php-coding-standards/ecs.php
-test:
-	vendor/bin/phpunit --color=always --testsuite unit-tests
-	vendor/bin/phpunit --color=always --testsuite functional-tests
-unit:
-	vendor/bin/phpunit --color=always --testsuite unit-tests
-functional:
-	vendor/bin/phpunit --color=always --testsuite functional-tests
-coverage:
-	vendor/bin/phpunit --coverage-text
-coverage-html:
-	vendor/bin/phpunit --coverage-html=build/coverage/
-analyse:
-	vendor/bin/phpstan analyse -c vendor/landingi/php-coding-standards/phpstan.neon --memory-limit=256M
-	vendor/bin/ecs check --config vendor/landingi/php-coding-standards/ecs.php
-code-quality:
-	vendor/bin/phpunit --coverage-clover=build/coverage.xml
-	vendor/bin/cqt quality:coverage-validate --coverage-clover-path=build/coverage.xml --crap-threshold=5
-run:
+.PHONY: install ci test unit functional coverage coverage-html analyse phpstan ecs fix validate audit
+
+install:
 	composer install --no-interaction --prefer-dist
-	exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
+
+ci: validate test analyse audit
+
+test:
+	vendor/bin/phpunit
+
+unit:
+	vendor/bin/phpunit --testsuite unit-tests
+
+functional:
+	vendor/bin/phpunit --testsuite functional-tests
+
+coverage:
+	XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-text
+
+coverage-html:
+	XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-html=build/coverage
+
+analyse: phpstan ecs
+
+phpstan:
+	vendor/bin/phpstan analyse --memory-limit=512M
+
+ecs:
+	vendor/bin/ecs check
+
+fix:
+	vendor/bin/ecs check --fix
+
+validate:
+	composer validate --strict
+
+audit:
+	composer audit
